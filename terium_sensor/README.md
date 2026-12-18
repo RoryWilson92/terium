@@ -149,8 +149,11 @@ Check `select * from public.sensors;` in the SQL editor, then place each registe
 
 ```sql
 update public.sensors set x = 0.2, y = 0.2, z = 0.4 where id = 'esp-REPLACE_WITH_MAC';
+update public.sensors set label = 'Kitchen' where id = 'esp-REPLACE_WITH_MAC';
 update public.sensors set enabled = false where id = 'esp-REPLACE_WITH_MAC';
 ```
+
+A label is just a name for the board, from 1 to 60 characters. It doesn't change the layout or the boards' config.
 
 Placing, moving, enabling or disabling a board creates a new layout (`site_config.layout`). Device mode uses the new positions on its next run. Person mode reports `calibration_required` until a model exists for the new layout. Moving a board back to its old position restores the old layout and its model.
 
@@ -249,7 +252,7 @@ The app signs in with Supabase Auth and uses the Data API with `apikey: <publish
 | `scan_all_devices` | Device-mode scan setting |
 | `x_min` … `z_max` | Site bounds in metres |
 
-`GET /rest/v1/sensors` returns one row per board: `id`, `x`, `y`, `z` (null until placed), `enabled`, `ref_rssi`, `path_loss`, `last_seen_at`, `applied_config`, `channel` and `firmware`. For each board:
+`GET /rest/v1/sensors` returns one row per board: `id`, `label` (null until named), `x`, `y`, `z` (null until placed), `enabled`, `ref_rssi`, `path_loss`, `last_seen_at`, `applied_config`, `channel` and `firmware`. For each board:
 
 - **online**: `last_seen_at` is within 45 seconds.
 - **on the primary channel**: `primary_channel` is null, or `channel` equals it.
@@ -260,13 +263,14 @@ The app signs in with Supabase Auth and uses the Data API with `apikey: <publish
 
 ```http
 PATCH /rest/v1/site_config?id=eq.1        {"mode": "person"}
+PATCH /rest/v1/sensors?id=eq.esp-a1b2c3d4e5f6   {"label": "Kitchen"}
 PATCH /rest/v1/sensors?id=eq.esp-a1b2c3d4e5f6   {"x": 3.1, "y": 4.0, "z": 1.2}
 PATCH /rest/v1/sensors?id=eq.esp-a1b2c3d4e5f6   {"x": null, "y": null, "z": null}
 PATCH /rest/v1/sensors?id=eq.esp-a1b2c3d4e5f6   {"enabled": false}
 PATCH /rest/v1/sensors?id=eq.esp-a1b2c3d4e5f6   {"ref_rssi": -52, "path_loss": 3.0}
 ```
 
-The app can change `mode`, `scan_all_devices` and `primary_channel`, and a sensor's `x`, `y`, `z`, `enabled`, `ref_rssi` and `path_loss`. Other columns are server-owned. A position outside the site bounds, or with only some coordinates set, returns HTTP 400 with the reason.
+The app can change `mode`, `scan_all_devices` and `primary_channel`, and a sensor's `label`, `x`, `y`, `z`, `enabled`, `ref_rssi` and `path_loss`. Other columns are server-owned. A position outside the site bounds, or with only some coordinates set, returns HTTP 400 with the reason.
 
 ### Results
 
